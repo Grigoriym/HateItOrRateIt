@@ -17,7 +17,7 @@ kotlinx-collections = "0.5.2"
 kotlin-serialization-plugin = "2.4.21"
 kotlin-serialization-json = "1.13.0"
 
-detekt = "2.0.0-alpha.6"
+detekt = "2.0.0-alpha.7"
 ktlint = "14.2.0"
 jacocoAggregation = "3.0.7"
 moduleGraphAssertion = "2.9.1"
