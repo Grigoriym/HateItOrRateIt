@@ -15,11 +15,12 @@ jobs:
     steps:
       - name: Extract version
         id: version
+        env:
+          BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          BRANCH="${{ github.event.pull_request.head.ref }}"
           VERSION="${BRANCH#release/v}"
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "tag=v$VERSION" >> $GITHUB_OUTPUT
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check out master
         uses: actions/checkout@v7
@@ -37,13 +38,17 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
       - name: Create and push tag
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
-          git tag -a "${{ steps.version.outputs.tag }}" -m "Release ${{ steps.version.outputs.tag }}"
-          git push origin "${{ steps.version.outputs.tag }}"
+          git tag -a "$TAG" -m "Release $TAG"
+          git push origin "$TAG"
 
       - name: Back-merge master into dev
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
         run: |
           git fetch origin dev
           git checkout dev
-          git merge origin/master --no-ff -m "Merge master into dev after release ${{ steps.version.outputs.tag }}"
+          git merge origin/master --no-ff -m "Merge master into dev after release $TAG"
           git push origin dev

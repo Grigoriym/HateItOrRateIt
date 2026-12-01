@@ -60,12 +60,16 @@ jobs:
         run: ./gradlew test jacocoAggregatedReport
 
       - name: Debug coverage report
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+          COMMIT: ${{ github.event.pull_request.head.sha || github.sha }}
+          BASE_BRANCH: ${{ github.base_ref || 'N/A' }}
         run: |
           echo "Coverage report exists:"
           ls -la ./build/reports/jacoco/jacocoAggregatedReport/ || echo "Directory not found"
-          echo "Current branch: ${{ github.head_ref || github.ref_name }}"
-          echo "Current commit: ${{ github.event.pull_request.head.sha || github.sha }}"
-          echo "Base branch: ${{ github.base_ref || 'N/A' }}"
+          echo "Current branch: $BRANCH"
+          echo "Current commit: $COMMIT"
+          echo "Base branch: $BASE_BRANCH"
 
       - name: Upload coverage reports to Codecov
         uses: codecov/codecov-action@v7
