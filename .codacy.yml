@@ -1,4 +1,8 @@
 ---
 exclude_paths:
   - ".github/**"
+  - "*.md"
   - "**/*.md"
+  - "docs/**"
+  - "fastlane/**"
+  - ".claude/**"
