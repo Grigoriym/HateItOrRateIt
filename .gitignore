@@ -37,3 +37,4 @@ testing/build
 /fastlane/Fastfile
 /fastlane/README.md
 /fastlane/report.xml
+/docs/machine.local.md
