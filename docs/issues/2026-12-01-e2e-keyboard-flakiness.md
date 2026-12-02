@@ -1,7 +1,7 @@
 # 2026-12-01 — E2E suite is flaky on `Pixel_10a` (API 37)
 
 **Status:** Done
-**Link:** formerly entry 1 of `docs/revisit.md`   **Updated:** 2026-12-01
+**Link:** formerly entry 1 of `docs/revisit.md`   **Updated:** 2026-12-02
 
 ## Report
 
@@ -63,7 +63,7 @@ None that block the fix.
 | Wait for the keyboard to close before tapping | Keeps the keyboard in the tests | Does not stop the overwritten edits |
 | `FLAG_ALT_FOCUSABLE_IM` on the window | One line | Tried: keyboard stays up and lost taps get worse |
 | Disable the keyboard on the device | No test code | Changes a shared emulator; easy to forget |
-| **`InterceptPlatformTextInput` (chosen)** | Official Compose API; 0 overwrites; buttons stop moving | Tests set their own content, so they skip `MainActivity.setContent` (theme wiring only) and no longer exercise keyboard insets |
+| **`InterceptPlatformTextInput` (chosen)** | Official Compose API; 0 overwrites; buttons stop moving | Tests set their own content, so they skip `MainActivity.setContent` (theme wiring only); keyboard insets need their own test (added) |
 | Raise the timeout | Trivial | Does not address either cause |
 
 ## Decision
@@ -82,4 +82,12 @@ Verification:
   `ime=0` throughout, Create and Save at fixed bounds. This was with the same temporary logging.
 - Full suite through Gradle, final code without logging: 8 of 8 runs passed 8/8 (before the fix: 3 of 4).
 
-Left out: keyboard insets behaviour (Create staying above the keyboard) has no E2E coverage now.
+Follow-up (2026-12-02): the interceptor removed incidental keyboard exposure, though no test had
+asserted keyboard behaviour. `KeyboardInsetsE2ETest.createButtonStaysAboveSoftKeyboard` now checks it
+directly, with the real keyboard. It focuses Name, waits until the keyboard height is non-zero and
+unchanged for 3 samples 150 ms apart (`AppRobot.waitForSoftKeyboardSettled`), then asserts Create's
+bottom is at or above the keyboard's top. It edits no text and taps nothing while the keyboard is up.
+If the keyboard never appears it fails with that message instead of skipping.
+
+- Fails with `imePadding()` removed from `MainScreen.kt`: "Create bottom 2319.0 is below the keyboard top 1541.0"
+- 60/60 passes in a loop; full suite (9 tests) 5 of 5 runs passed 9/9
