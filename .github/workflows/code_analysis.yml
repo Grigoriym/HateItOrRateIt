@@ -8,6 +8,12 @@ on:
     branches:
         - dev
         - master
+    paths-ignore:
+        - '**.md'
+        - 'docs/**'
+        - 'fastlane/**'
+        - '.claude/**'
+        - 'LICENSE'
   push:
     branches:
         - dev
