@@ -247,6 +247,10 @@ commits to one, or merging into `dev`**, run:
 - All tests must pass. State the result in the PR description (`E2E: N/N passed on <AVD>`),
   or say plainly that it was not run and why. Never claim it passed without running it
 - If a change adds or alters a user-visible flow, add or update an e2e test for it
+- A flow test that types text calls `robot.launchWithoutSoftKeyboard()` in `@Before`. With the real
+  keyboard attached, Gboard reverts text set through semantics actions and `imePadding()` moves
+  buttons mid-tap. Only `KeyboardInsetsE2ETest` runs with the keyboard, and it must not type or
+  tap while the keyboard is up
 - The emulator may be in use by another agent session. Check `adb devices` and ask
   before booting, installing to, or running tests on a device you didn't start this
   session. The orchestrator wipes the app's data on whatever device it runs on

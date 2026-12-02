@@ -6,7 +6,8 @@ technique lives in the skill itself, not here — this file is only what's true 
 
 ## Device facts
 
-- AVD: `Medium_Phone_API_36.1` (1080x2400)
+- Device: any phone AVD with an on-screen keyboard (`KeyboardInsetsE2ETest` fails if none appears).
+  This machine's AVD and SDK path are in the gitignored `docs/machine.local.md`
 - Package id(s): `com.grappim.hateitorrateit.fdroid.debug` (fdroid debug, used for day-to-day
   verification — no Firebase setup needed), `com.grappim.hateitorrateit.debug` (gplay debug)
 - Activity: `com.grappim.hateitorrateit.ui.screens.main.MainActivity`
@@ -27,3 +28,11 @@ technique lives in the skill itself, not here — this file is only what's true 
   every keystroke, no submit needed.
 - **Typing an apostrophe with `input text`**: `adb shell "input text \"Sam\\'s\""` types the
   backslash literally. Use `adb shell "input text 'Sam'\\''s'"` from the host shell instead.
+- **Gboard opens during e2e tests** even with `show_ime_with_hard_keyboard=0`, and it reverts
+  text the tests set through semantics actions. The investigation is in
+  `docs/issues/2026-12-01-e2e-keyboard-flakiness.md`.
+- **Looping one e2e test is much faster with `am instrument` than Gradle** (about 8 s per
+  run instead of about 60 s). Install both APKs once, then for each run:
+  `adb shell pm clear com.grappim.hateitorrateit.fdroid.debug` followed by
+  `adb shell am instrument -w -e class com.grappim.hateitorrateit.e2e.ProductFlowsE2ETest#<test> com.grappim.hateitorrateit.tests/androidx.test.runner.AndroidJUnitRunner`.
+  The `pm clear` stands in for the orchestrator's `clearPackageData`.
