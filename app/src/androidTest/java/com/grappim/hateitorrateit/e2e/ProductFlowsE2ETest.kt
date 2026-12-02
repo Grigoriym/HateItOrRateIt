@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.grappim.hateitorrateit.strings.RString
 import com.grappim.hateitorrateit.ui.screens.main.MainActivity
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -18,6 +19,11 @@ class ProductFlowsE2ETest {
     val rule = createAndroidComposeRule<MainActivity>()
 
     private val robot = AppRobot(rule)
+
+    @Before
+    fun setUp() {
+        robot.launchWithoutSoftKeyboard()
+    }
 
     @Test
     fun createdProductAppearsOnHome() {

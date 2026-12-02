@@ -1,6 +1,9 @@
 package com.grappim.hateitorrateit.e2e
 
+import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -15,7 +18,10 @@ import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.grappim.hateitorrateit.strings.RString
 import com.grappim.hateitorrateit.ui.screens.main.ADD_PRODUCT_FAB_TAG
 import com.grappim.hateitorrateit.ui.screens.main.MainActivity
+import com.grappim.hateitorrateit.ui.screens.main.MainScreen
 import com.grappim.hateitorrateit.uikit.icons.PlatoIconType
+import com.grappim.hateitorrateit.uikit.theme.HateItOrRateItTheme
+import kotlinx.coroutines.awaitCancellation
 
 private const val TIMEOUT_MS = 10_000L
 
@@ -25,6 +31,21 @@ class AppRobot(
 ) {
 
     fun string(@StringRes id: Int): String = rule.activity.getString(id)
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun launchWithoutSoftKeyboard() {
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                InterceptPlatformTextInput(
+                    interceptor = { _, _ -> awaitCancellation() }
+                ) {
+                    HateItOrRateItTheme {
+                        MainScreen()
+                    }
+                }
+            }
+        }
+    }
 
     fun waitForText(text: String) {
         rule.waitUntilAtLeastOneExists(hasText(text), TIMEOUT_MS)
