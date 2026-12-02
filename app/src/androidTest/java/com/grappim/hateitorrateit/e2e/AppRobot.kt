@@ -1,6 +1,9 @@
 package com.grappim.hateitorrateit.e2e
 
+import androidx.activity.compose.setContent
 import androidx.annotation.StringRes
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
@@ -11,13 +14,20 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import com.grappim.hateitorrateit.strings.RString
 import com.grappim.hateitorrateit.ui.screens.main.ADD_PRODUCT_FAB_TAG
 import com.grappim.hateitorrateit.ui.screens.main.MainActivity
+import com.grappim.hateitorrateit.ui.screens.main.MainScreen
 import com.grappim.hateitorrateit.uikit.icons.PlatoIconType
+import com.grappim.hateitorrateit.uikit.theme.HateItOrRateItTheme
+import kotlinx.coroutines.awaitCancellation
 
 private const val TIMEOUT_MS = 10_000L
+private const val KEYBOARD_STABLE_SAMPLES = 3
+private const val KEYBOARD_SAMPLE_INTERVAL_MS = 150L
 
 @OptIn(ExperimentalTestApi::class)
 class AppRobot(
@@ -25,6 +35,48 @@ class AppRobot(
 ) {
 
     fun string(@StringRes id: Int): String = rule.activity.getString(id)
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    fun launchWithoutSoftKeyboard() {
+        rule.runOnUiThread {
+            rule.activity.setContent {
+                InterceptPlatformTextInput(
+                    interceptor = { _, _ -> awaitCancellation() }
+                ) {
+                    HateItOrRateItTheme {
+                        MainScreen()
+                    }
+                }
+            }
+        }
+    }
+
+    fun waitForSoftKeyboardSettled(): Float {
+        val deadline = System.currentTimeMillis() + TIMEOUT_MS
+        var last = -1
+        var stableSamples = 0
+        while (System.currentTimeMillis() < deadline) {
+            rule.waitForIdle()
+            val height = softKeyboardHeight()
+            stableSamples = if (height > 0 && height == last) stableSamples + 1 else 0
+            if (stableSamples >= KEYBOARD_STABLE_SAMPLES) {
+                return rule.runOnIdle { rule.activity.window.decorView.height - height }.toFloat()
+            }
+            last = height
+            Thread.sleep(KEYBOARD_SAMPLE_INTERVAL_MS)
+        }
+        throw AssertionError(
+            "Soft keyboard did not appear and settle within $TIMEOUT_MS ms (last height $last). " +
+                "This test needs a device whose on-screen keyboard shows for a focused field."
+        )
+    }
+
+    private fun softKeyboardHeight(): Int = rule.runOnIdle {
+        ViewCompat.getRootWindowInsets(rule.activity.window.decorView)
+            ?.getInsets(WindowInsetsCompat.Type.ime())
+            ?.bottom
+            ?: 0
+    }
 
     fun waitForText(text: String) {
         rule.waitUntilAtLeastOneExists(hasText(text), TIMEOUT_MS)
