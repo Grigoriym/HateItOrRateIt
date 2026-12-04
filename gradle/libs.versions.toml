@@ -23,7 +23,7 @@ jacocoAggregation = "3.0.7"
 moduleGraphAssertion = "2.9.1"
 gradleDoctor = "0.12.1"
 dependencyAnalysis = "3.21.0"
-composeRules = "0.6.8"
+composeRules = "0.6.10"
 
 gms = "4.6.0"
 inAppUpdate = "2.1.0"
