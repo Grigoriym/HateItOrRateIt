@@ -36,3 +36,8 @@ technique lives in the skill itself, not here — this file is only what's true 
   `adb shell pm clear com.grappim.hateitorrateit.fdroid.debug` followed by
   `adb shell am instrument -w -e class com.grappim.hateitorrateit.e2e.ProductFlowsE2ETest#<test> com.grappim.hateitorrateit.tests/androidx.test.runner.AndroidJUnitRunner`.
   The `pm clear` stands in for the orchestrator's `clearPackageData`.
+- **The Home "+" FAB has no `content-desc`**, so `ui.py tap` can't find it. Use the last
+  `clickable="true"` node in a fresh dump.
+- **Adaptive checks (foldable/tablet)**: the process and AVDs used are in
+  `docs/issues/2026-12-04-play-adaptive-tier3.md` ("Device results"). Settings, Interface and
+  Backup clip in short windows, so use folded landscape or a small freeform window to reproduce.
