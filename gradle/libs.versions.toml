@@ -19,7 +19,7 @@ kotlin-serialization-plugin = "2.4.21"
 kotlin-serialization-json = "1.13.0"
 
 detekt = "2.0.0-alpha.7"
-ktlint = "14.2.0"
+ktlint = "15.0.1"
 jacocoAggregation = "3.0.7"
 moduleGraphAssertion = "2.9.1"
 gradleDoctor = "0.12.1"
