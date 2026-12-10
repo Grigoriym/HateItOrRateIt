@@ -1,6 +1,6 @@
 [versions]
 compose-bom = "2026.12.00"
-firebase-bom = "35.2.0"
+firebase-bom = "35.3.0"
 
 compileSdk = "37"
 compileSdkMinor = "1"
